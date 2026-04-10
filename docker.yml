@@ -1,0 +1,30 @@
+- name: Install Docker and deploy website
+  hosts: all
+  become: yes
+  tasks:
+
+    # 🔹 Setup (KEEP)
+    - name: Install Docker
+      dnf:
+        name: docker
+        state: present
+
+    - name: Start Docker service
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    # 🔹 Deployment (ADD)
+    - name: Copy website file
+      copy:
+        src: index.html
+        dest: /home/ec2-user/index.html
+
+    - name: Run nginx container with custom page
+      shell: |
+        docker stop $(docker ps -q) || true
+        docker rm $(docker ps -aq) || true
+        docker run -d -p 80:80 \
+          -v /home/ec2-user/index.html:/usr/share/nginx/html/index.html \
+          nginx
